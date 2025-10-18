@@ -1,0 +1,104 @@
+DROP DATABASE LibraryManagement;
+CREATE DATABASE LibraryManagement;
+USE LibraryManagement;
+
+CREATE TABLE authors (
+    author_id INT PRIMARY KEY AUTO_INCREMENT,
+    author_name VARCHAR(255)
+);
+
+CREATE TABLE genres (
+    genre_id INT PRIMARY KEY AUTO_INCREMENT,
+    genre_name VARCHAR(255)
+);
+
+CREATE TABLE books (
+    book_id INT PRIMARY KEY AUTO_INCREMENT,
+    title VARCHAR(255),
+    publication_year YEAR,
+    author_id INT,
+    genre_id INT,
+    FOREIGN KEY (author_id) REFERENCES authors(author_id),
+    FOREIGN KEY (genre_id) REFERENCES genres(genre_id)
+);
+
+CREATE TABLE users (
+    user_id INT PRIMARY KEY AUTO_INCREMENT,
+    username VARCHAR(255),
+    email VARCHAR(255)
+);
+
+CREATE TABLE borrowed_books (
+    borrow_id INT PRIMARY KEY AUTO_INCREMENT,
+    book_id INT,
+    user_id INT,
+    borrow_date DATE,
+    return_date DATE,
+    FOREIGN KEY (book_id) REFERENCES books(book_id),
+    FOREIGN KEY (user_id) REFERENCES users(user_id)
+);
+
+
+INSERT INTO authors (author_name) VALUES ('Т.Г. Шевченко'), ('Л. Українка');
+INSERT INTO genres (genre_name) VALUES ('Поезія'), ('Драма');
+INSERT INTO books (title, publication_year, author_id, genre_id) VALUES 
+('Кобзар', 1940, 1, 1),
+('Лісова пісня', 1912, 2, 2);
+INSERT INTO users (username, email) VALUES ('Alex', 'bad_boy@gmail.com'), ('Kris', 'good_girl@gmail.com');
+INSERT INTO borrowed_books (book_id, user_id, borrow_date, return_date) VALUES 
+(1, 1, '2023-05-08', '2024-05-08'),
+(2, 2, '2024-01-10', '2025-08-10'); 
+
+USE myshop;
+SELECT * FROM order_details od
+INNER JOIN orders o ON od.order_id = o.id
+INNER JOIN customers c ON o.customer_id = c.id
+INNER JOIN products p ON od.product_id = p.id
+INNER JOIN categories cat ON p.category_id = cat.id
+INNER JOIN employees e ON o.employee_id = e.employee_id
+INNER JOIN shippers sh ON o.shipper_id = sh.id
+INNER JOIN suppliers s ON p.supplier_id = s.id
+LIMIT 0, 1000;
+
+
+SELECT COUNT(*) AS total_rows FROM order_details od
+INNER JOIN orders o ON od.order_id = o.id
+INNER JOIN customers c ON o.customer_id = c.id
+INNER JOIN products p ON od.product_id = p.id
+INNER JOIN categories cat ON p.category_id = cat.id
+INNER JOIN employees e ON o.employee_id = e.employee_id
+INNER JOIN shippers sh ON o.shipper_id = sh.id
+INNER JOIN suppliers s ON p.supplier_id = s.id;
+
+SELECT COUNT(*) AS total_rows FROM order_details od
+INNER JOIN orders o ON od.order_id = o.id
+INNER JOIN customers c ON o.customer_id = c.id
+INNER JOIN products p ON od.product_id = p.id
+INNER JOIN categories cat ON p.category_id = cat.id
+INNER JOIN employees e ON o.employee_id = e.employee_id
+INNER JOIN shippers sh ON o.shipper_id = sh.id
+INNER JOIN suppliers s ON p.supplier_id = s.id;
+
+SELECT COUNT(*) AS total_rows_left FROM order_details od
+INNER JOIN orders o ON od.order_id = o.id
+INNER JOIN customers c ON o.customer_id = c.id
+INNER JOIN products p ON od.product_id = p.id
+INNER JOIN categories cat ON p.category_id = cat.id
+LEFT JOIN employees e ON o.employee_id = e.employee_id
+LEFT JOIN shippers sh ON o.shipper_id = sh.id
+INNER JOIN suppliers s ON p.supplier_id = s.id;
+
+SELECT 
+    cat.name AS category_name,
+    COUNT(*) AS row_count,
+    AVG(od.quantity) AS avg_quantity
+FROM order_details od
+INNER JOIN orders o ON od.order_id = o.id
+INNER JOIN products p ON od.product_id = p.id
+INNER JOIN categories cat ON p.category_id = cat.id
+INNER JOIN employees e ON o.employee_id = e.employee_id
+WHERE e.employee_id > 3 AND e.employee_id <= 10
+GROUP BY cat.name
+HAVING AVG(od.quantity) > 21
+ORDER BY row_count DESC
+LIMIT 4 OFFSET 1;
